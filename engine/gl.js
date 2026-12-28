@@ -1,5 +1,5 @@
 /* gl.js — the few WebGL 2 helpers that photo.js needs. MIT, Brad Stefanov */
-export const HEAD = '#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D;\n';
+export const HEAD = '#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D; precision highp sampler3D;\n';
 
 export function bench(gl) {
   const quad = gl.createVertexArray(), qb = gl.createBuffer();
@@ -54,7 +54,7 @@ export function bench(gl) {
       }
     }
   }
-  function bind(P, name, unit, t) { if (!P.u[name]) return; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(P.u[name], unit); }
+  function bind(P, name, unit, t, solid) { if (!P.u[name]) return; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(solid ? gl.TEXTURE_3D : gl.TEXTURE_2D, t); gl.uniform1i(P.u[name], unit); }
   function tri() { gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); }
   /* resolves when the card has done everything it was given */
   function caughtUp() {

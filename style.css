@@ -15,6 +15,7 @@
 #state { position: absolute; left: 50%; top: 62px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; padding: 7px 14px 8px; border-radius: 12px; background: #17181ceb; color: #e4e5ea; font: 600 13px/1.3 system-ui, sans-serif; font-variant-numeric: tabular-nums; pointer-events: none; text-align: center; max-width: calc(100% - 32px); }
 #state i { display: block; height: 3px; min-width: 150px; border-radius: 2px; background: #ffffff2e; overflow: hidden; }
 #state b { display: block; height: 100%; width: 0; background: var(--sk-accent, #e0a030); }
+.sk #bar .mix button { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
 #bar { position: absolute; left: 0; right: 0; top: 8px; display: flex; justify-content: center; gap: 10px; padding: 0 8px; pointer-events: none; }
 #bar .seg { display: flex; flex: none; padding: 3px; border-radius: 12px; background: #17181c; border: 1px solid #2d2f36; pointer-events: auto; }
 .sk #bar button { min-height: 34px; margin: 0; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; color: #c9cbd3; font: 600 13px system-ui, sans-serif; cursor: pointer; white-space: nowrap; }

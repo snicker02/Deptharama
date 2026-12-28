@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='5' fill='%23c9744f'/%3E%3Cpath d='M5 25l8-12 5 7 3-4 6 9z' fill='%23ffe3cc'/%3E%3Ccircle cx='21' cy='10' r='3' fill='%23ffe3cc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://snicker02.github.io/snicker-kit.css">
 <script src="https://snicker02.github.io/snicker-kit.js"></script>
-<link rel="stylesheet" href="style.css?v=1.2.0">
+<link rel="stylesheet" href="style.css?v=1.3.0">
 <meta name="application-name" content="Deptharama">
 <script src="snicker-ui.js?v=1.0.1"></script>
 <!-- GoatCounter analytics (privacy-friendly, no cookies) -->
@@ -24,13 +24,14 @@
   </div>
   <div id="state" role="status" hidden><span></span><i><b></b></i></div>
   <div id="bar">
-    <div class="seg" role="group" aria-label="What to work on"><button type="button" data-mode="photo" aria-pressed="true">Photo</button><button type="button" data-mode="depth" aria-pressed="false">Fix depth</button></div>
-    <div class="seg tools" role="group" aria-label="Brush" hidden><button type="button" data-tool="raise">Raise</button><button type="button" data-tool="lower">Lower</button><button type="button" data-tool="smooth">Smooth</button><button type="button" data-tool="level">Level</button><button type="button" data-tool="erase">Restore</button></div>
+    <div class="seg" role="group" aria-label="What to work on"><button type="button" data-mode="photo" aria-pressed="true">Photo</button><button type="button" data-mode="depth" aria-pressed="false">Fix depth</button><button type="button" data-mode="mix" aria-pressed="false" hidden>Materials</button></div>
+    <div class="seg tools dig" role="group" aria-label="Brush" hidden><button type="button" data-tool="raise">Raise</button><button type="button" data-tool="lower">Lower</button><button type="button" data-tool="smooth">Smooth</button><button type="button" data-tool="level">Level</button><button type="button" data-tool="erase">Restore</button></div>
+    <div class="seg tools mix" role="group" aria-label="Material brush" hidden><button type="button" data-part="near">Near</button><button type="button" data-part="far">Far</button><button type="button" data-part="erase">Restore</button></div>
   </div>
   <div id="drop" hidden>Drop the picture</div>
 </div>
 <input id="file" type="file" accept="image/*" hidden><input id="mapfile" type="file" accept="image/*" hidden>
 <script src="https://snicker02.github.io/shared/bridge.js"></script>
-<script type="module" src="main.js?v=1.2.0"></script>
+<script type="module" src="main.js?v=1.3.0"></script>
 </body>
 </html>

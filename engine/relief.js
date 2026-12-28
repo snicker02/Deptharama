@@ -21,6 +21,30 @@ export function drape(G, H, amount, P) {
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { let x = 0, y = 0, c = 0; for (let b = -2; b < 3; b++) for (let a = -2; a < 3; a++) { const p = i + a, q = j + b; if (p < 0 || q < 0 || p >= gw || q >= gh) continue; x += X[q * gw + p]; y += Y[q * gw + p]; c++; } const k = j * gw + i; U[k * 2] = Math.max(0, Math.min(1, (i + x / c) / (gw - 1))); U[k * 2 + 1] = Math.max(0, Math.min(1, (j + y / c) / (gh - 1))); }
   return U;
 }
+/* before the sheets are cut: scraps too small to cut out join the sheet around them. H: 0..1, soft; scrap: how many grid points are too few */
+export function tidy(H, w, h, n, scrap) {
+  const N = w * h, X = Float32Array.from(H, v => Math.max(0, Math.min(.9999, v)) * n), L = Uint8Array.from(X), seen = new Uint8Array(N), Q = new Int32Array(N);
+  for (let s = 0; s < N; s++) { if (seen[s]) continue; const me = L[s], C = new Map(); let a = 0, b = 0; Q[b++] = s; seen[s] = 1; while (a < b) { const k = Q[a++], x = k % w; for (const q of [x ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k - w, k + w]) { if (q < 0 || q >= N) continue; if (L[q] !== me) C.set(L[q], (C.get(L[q]) || 0) + 1); else if (!seen[q]) { seen[q] = 1; Q[b++] = q; } } }
+    if (b >= scrap || !C.size) continue; let to = me, m = 0; for (const [l, c] of C) if (c > m) { m = c; to = l; } for (let i = 0; i < b; i++) { L[Q[i]] = to; X[Q[i]] = to + (to < me ? .8 : .2); } }
+  return X.map(v => v / n);
+}
+/* flat steps, like sheets of card laid on one another. Each edge runs where the depth crosses from one sheet to the next, finer
+   than the grid. H should be a little soft already */
+export function layer(H, w, h, n) {
+  const O = new Float32Array(H.length); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * w + i, X = v => Math.max(0, Math.min(.9999, v)) * n, x = X(H[k]), gx = X(H[j * w + Math.min(w - 1, i + 1)]) - X(H[j * w + Math.max(0, i - 1)]), gy = X(H[Math.min(h - 1, j + 1) * w + i]) - X(H[Math.max(0, j - 1) * w + i]), b = Math.max(1, Math.min(n - 1, Math.round(x))); O[k] = (b - 1 + Math.max(0, Math.min(1, (x - b) / Math.max(1e-4, Math.hypot(gx, gy) / 2) + .5))) / (n - 1); }
+  return O;
+}
+/* the color that stands for each sheet: the middle one of what the picture shows there, as light (0..1). P: { d: rgba, w, h } */
+export function sheetColors(H, w, h, n, P) {
+  const L = Array.from({ length: n }, () => [[], [], []]); for (let j = 0; j < h; j += 3) for (let i = 0; i < w; i += 3) { const x = H[j * w + i] * (n - 1), s = Math.round(x); if (Math.abs(x - s) > .05) continue; const k = (Math.min(P.h - 1, Math.floor((j + .5) / h * P.h)) * P.w + Math.min(P.w - 1, Math.floor((i + .5) / w * P.w))) * 4; for (let c = 0; c < 3; c++) L[s][c].push(P.d[k + c]); }
+  const C = L.map(q => q[0].length ? q.map(a => { a.sort((x, y) => x - y); let s = 0, m = 0; for (let i = a.length >> 2; i <= a.length * 3 >> 2 && i < a.length; i++) { s += a[i]; m++; } return (s / m / 255) ** 2.2; }) : null); for (let i = 0; i < n; i++) C[i] ||= C.slice(0, i).reverse().find(Boolean) || C.slice(i).find(Boolean) || [.5, .5, .5]; return C;
+}
+/* how much of the far material a place is: by its height h and where the change lies, unless it was painted (paint: 0 near, .5 not painted, 1 far) */
+export const farPart = (h, split, paint = .5) => { const a = Math.max(0, Math.min(1, (split - h) / .02 + .5)), w = Math.max(0, Math.min(1, Math.abs(paint - .5) * 4 - .5)); return a + ((paint > .5 ? 1 : 0) - a) * w; };
+/* the height that best parts what is near from what is far (Otsu) */
+export function bestSplit(H) {
+  const B = new Float64Array(64); let s = 0; for (const v of H) { const k = Math.max(0, Math.min(63, Math.floor(v * 64))); B[k]++; s += k; } let a = 0, sa = 0, best = -1, at = [32]; for (let k = 0; k < 63; k++) { a += B[k]; sa += B[k] * k; const b = H.length - a; if (!a || !b) continue; const d = (sa / a - (s - sa) / b) ** 2 * a * b; if (d > best * 1.0001) { best = d; at = [k]; } else if (d > best * .9999) at.push(k); } return ((at[0] + at[at.length - 1]) / 2 + 1) / 64;
+}
 export const uvOf = (G, i, j) => [i / (G.gw - 1), j / (G.gh - 1)];
 
 /* everything but the front, nine numbers a corner: place, normal, uv, mode. H: heights (0..1) on the grid, row 0 on top */

@@ -1,9 +1,9 @@
 /* edits.js — what the brush has changed about the depth, kept apart from the depth that was read from the picture, so that
    the sliders keep working under it. Stored in small tiles: a step of Undo only keeps the tiles that changed. MIT, Brad Stefanov */
-import { lab, blur } from './depth.js?v=1.2.0';
+import { lab, blur } from './depth.js?v=1.3.0';
 const T = 32, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 export class Edits {
-  constructor(rgba, w, h) { this.w = w; this.h = h; this.tx = Math.ceil(w / T); this.tiles = Array(this.tx * Math.ceil(h / T)).fill(null); this.C = lab(rgba, w * h).map(c => blur(c, w, h, 1)); this.steps = new Map([[0, this.tiles.slice()]]); this.id = 0; this.last = 0; this.own = new Set(); this.auto = null; this.final = null; }
+  constructor(rgba, w, h, C = null) { this.w = w; this.h = h; this.tx = Math.ceil(w / T); this.tiles = Array(this.tx * Math.ceil(h / T)).fill(null); this.C = C || lab(rgba, w * h).map(c => blur(c, w, h, 1)); this.steps = new Map([[0, this.tiles.slice()]]); this.id = 0; this.last = 0; this.own = new Set(); this.auto = null; this.final = null; }
   get(i) { const x = i % this.w, y = (i - x) / this.w, t = this.tiles[(y / T | 0) * this.tx + (x / T | 0)]; return t ? t[(y % T) * T + x % T] : 0; }
   put(x, y, v) { const k = (y / T | 0) * this.tx + (x / T | 0); if (!this.own.has(k)) { this.tiles[k] = this.tiles[k] ? this.tiles[k].slice() : new Float32Array(T * T); this.own.add(k); } this.tiles[k][(y % T) * T + x % T] = v; }
   /* the depth as read, below the brush's work */
