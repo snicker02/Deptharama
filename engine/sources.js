@@ -3,12 +3,12 @@
    the brush, the relief) works the same for all of them.
    The AI model is only there on a computer: on a phone or tablet it is not in the list, and nothing of it is downloaded.
    MIT, Brad Stefanov */
-import { resize, stretch } from './depth.js?v=1.2.0';
+import { resize, stretch } from './depth.js?v=1.3.0';
 /* an iPad says it is a Mac, but a Mac has no touch screen */
 export const computer = (n = navigator) => !(n.userAgentData && n.userAgentData.mobile) && !/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk/i.test(n.userAgent) && !(/Mac/.test(n.platform || n.userAgent) && n.maxTouchPoints > 1);
 let W = null, nr = 0; const jobs = new Map();
 function ask(rgba, w, h, say) {
-  if (!W) { W = new Worker(new URL('./ai-worker.js?v=1.2.0', import.meta.url), { type: 'module' });
+  if (!W) { W = new Worker(new URL('./ai-worker.js?v=1.3.0', import.meta.url), { type: 'module' });
     W.onmessage = ({ data: m }) => { const j = jobs.get(m.id); if (!j) return; if (m.text) return j.say(m.text, m.k); jobs.delete(m.id); m.error ? j.no(new Error(m.error)) : j.ok(m); };
     W.onerror = () => { W.terminate(); W = null; for (const j of jobs.values()) j.no(new Error('The AI model could not be started')); jobs.clear(); }; }
   return new Promise((ok, no) => { jobs.set(++nr, { ok, no, say }); W.postMessage({ id: nr, rgba, w, h }); });
